@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bank Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #4facfe, #00f2fe);
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      width: 80%;
+      margin: auto;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      color: white;
+      text-shadow: 2px 2px 4px #000;
+    }
+    .btn-group {
+      margin: 20px 0;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 5px;
+      background: #333;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #ff9800;
+    }
+    .form-section {
+      display: none;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    input {
+      padding: 8px;
+      margin: 5px;
+      width: 80%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    #output {
+      margin-top: 20px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏦 Bank Management System</h1>
+
+    <div class="btn-group">
+      <button onclick="showForm('create')">Create Account</button>
+      <button onclick="showAccounts()">View Accounts</button>
+      <button onclick="showForm('deposit')">Deposit</button>
+      <button onclick="showForm('withdraw')">Withdraw</button>
+    </div>
+
+    <!-- Create Account -->
+    <div id="create" class="form-section">
+      <h2>Create Account</h2>
+      <input type="number" id="createId" placeholder="Enter Account ID"><br>
+      <input type="text" id="createName" placeholder="Enter Name"><br>
+      <input type="number" id="createBalance" placeholder="Enter Initial Balance"><br>
+      <button onclick="createAccount()">Submit</button>
+    </div>
+
+    <!-- Deposit -->
+    <div id="deposit" class="form-section">
+      <h2>Deposit Money</h2>
+      <input type="number" id="depositId" placeholder="Enter Account ID"><br>
+      <input type="number" id="depositAmount" placeholder="Enter Amount"><br>
+      <button onclick="depositMoney()">Submit</button>
+    </div>
+
+    <!-- Withdraw -->
+    <div id="withdraw" class="form-section">
+      <h2>Withdraw Money</h2>
+      <input type="number" id="withdrawId" placeholder="Enter Account ID"><br>
+      <input type="number" id="withdrawAmount" placeholder="Enter Amount"><br>
+      <button onclick="withdrawMoney()">Submit</button>
+    </div>
+
+    <!-- Output -->
+    <div id="output"></div>
+  </div>
+
+  <script>
+    let accounts = [];
+
+    function showForm(id) {
+      document.querySelectorAll(".form-section").forEach(f => f.style.display = "none");
+      document.getElementById(id).style.display = "block";
+      document.getElementById("output").innerHTML = "";
+    }
+
+    function showAccounts() {
+      document.querySelectorAll(".form-section").forEach(f => f.style.display = "none");
+      if (accounts.length === 0) {
+        document.getElementById("output").innerHTML = "<p>No accounts found!</p>";
+        return;
+      }
+      let table = "<table><tr><th>ID</th><th>Name</th><th>Balance</th></tr>";
+      accounts.forEach(acc => {
+        table += `<tr><td>${acc.id}</td><td>${acc.name}</td><td>${acc.balance}</td></tr>`;
+      });
+      table += "</table>";
+      document.getElementById("output").innerHTML = table;
+    }
+
+    function createAccount() {
+      let id = document.getElementById("createId").value;
+      let name = document.getElementById("createName").value;
+      let balance = document.getElementById("createBalance").value;
+
+      if (!id || !name || !balance) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      accounts.push({ id, name, balance: parseFloat(balance) });
+      alert("Account created successfully!");
+      showAccounts();
+    }
+
+    function depositMoney() {
+      let id = document.getElementById("depositId").value;
+      let amount = parseFloat(document.getElementById("depositAmount").value);
+      let acc = accounts.find(a => a.id == id);
+
+      if (acc) {
+        acc.balance += amount;
+        alert("Deposit successful!");
+        showAccounts();
+      } else {
+        alert("Account not found!");
+      }
+    }
+
+    function withdrawMoney() {
+      let id = document.getElementById("withdrawId").value;
+      let amount = parseFloat(document.getElementById("withdrawAmount").value);
+      let acc = accounts.find(a => a.id == id);
+
+      if (acc) {
+        if (amount <= acc.balance) {
+          acc.balance -= amount;
+          alert("Withdrawal successful!");
+          showAccounts();
+        } else {
+          alert("Insufficient balance!");
+        }
+      } else {
+        alert("Account not found!");
+      }
+    }
+  </script>
+</body>
+</html>
